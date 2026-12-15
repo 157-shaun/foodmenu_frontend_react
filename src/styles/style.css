@@ -1174,3 +1174,66 @@ body {
 }
 
 
+
+/* =====================================
+   CHECKOUT PAGE
+===================================== */
+
+.checkout-page {
+    padding-top: 40px;
+    padding-bottom: 40px;
+}
+
+/* Checkout Sections */
+.checkout-section {
+    background-color: #ffffff;
+    border: 1px solid #e2e5e9;
+    border-radius: 12px;
+    padding: 28px;
+    height: fit-content !important;
+    min-height: 0 !important;
+    align-self: flex-start;
+}
+
+/* Section Headings */
+.checkout-section h4 {
+    font-weight: 600;
+    color: #252b36;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eeeeee;
+    margin-bottom: 25px;
+}
+
+/* Form Inputs */
+.checkout-section .form-control,
+.checkout-section .form-select {
+    border-radius: 7px;
+    padding: 11px 14px;
+}
+
+.checkout-section .form-control:focus,
+.checkout-section .form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.12);
+}
+
+/* Order Summary */
+.checkout-section hr {
+    border-color: #dddddd;
+    margin: 22px 0;
+}
+
+/* Buttons */
+.checkout-section .btn {
+    border-radius: 7px;
+    padding: 10px 14px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 767px) {
+    .checkout-section {
+        padding: 20px;
+        height: fit-content !important;
+    }
+}
+

@@ -10,6 +10,7 @@ function FoodDetail() {
     const [category, setCategory] = useState("");
     const [quantity, setQuantity] = useState(1);
     const [loading, setLoading] = useState(true);
+    const [adding, setAdding] = useState(false);
 
     useEffect(() => {
         const fetchFoodDetails = async () => {
@@ -41,12 +42,43 @@ function FoodDetail() {
         fetchFoodDetails();
     }, [foodId]);
 
+    // Increase quantity
     const increaseQuantity = () => {
         setQuantity((prev) => prev + 1);
     };
 
+    // Decrease quantity
     const decreaseQuantity = () => {
         setQuantity((prev) => Math.max(1, prev - 1));
+    };
+
+    // Add food to cart
+    const addToCart = async () => {
+        try {
+            setAdding(true);
+
+            const response = await api.post("/orders/cart/add/", {
+                food_id: food.id,
+                quantity: quantity
+            });
+
+            alert(response.data.message);
+
+        } catch (error) {
+            console.error("Error adding food to cart:", error);
+
+            if (error.response?.status === 401) {
+                alert("Please login to add food to cart.");
+            } else {
+                alert(
+                    error.response?.data?.error ||
+                    "Failed to add food to cart."
+                );
+            }
+
+        } finally {
+            setAdding(false);
+        }
     };
 
     if (loading) {
@@ -158,10 +190,11 @@ function FoodDetail() {
 
                                 <button
                                     className="btn btn-primary"
-                                    onClick={() => alert("Add to Cart coming next!")}
+                                    onClick={addToCart}
+                                    disabled={adding}
                                 >
                                     <i className="bi bi-cart3 me-2"></i>
-                                    Add to Cart
+                                    {adding ? "Adding..." : "Add to Cart"}
                                 </button>
 
                                 <button

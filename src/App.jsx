@@ -8,6 +8,8 @@ import Login from "./pages/Login";
 import AddFood from "./pages/AddFood";
 import UpdateFood from "./pages/UpdateFood";
 import FoodDetail from "./pages/FoodDetail";
+import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
 
 function App() {
     return (
@@ -22,6 +24,8 @@ function App() {
                 <Route path="/add-food" element={<AddFood />} />
                 <Route path="/update-food/:foodId" element={<UpdateFood />} />
                 <Route path="/food-detail/:foodId" element={<FoodDetail />} />
+                <Route path="/cart" element={<Cart />} />
+                <Route path="/checkout" element={<Checkout />} />
             </Routes>
         </BrowserRouter>
     );

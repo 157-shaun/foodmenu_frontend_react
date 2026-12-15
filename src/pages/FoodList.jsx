@@ -1,7 +1,7 @@
 
-import { useEffect, useState, } from "react";
-import axios from "axios";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import api from "../axiosConfig";
 
 function FoodList() {
 
@@ -10,6 +10,10 @@ function FoodList() {
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+
+    // Pagination
+    const [currentPage, setCurrentPage] = useState(1);
+    const foodsPerPage = 9;
 
     // Search state
     const [searchQuery, setSearchQuery] = useState("");
@@ -38,10 +42,7 @@ function FoodList() {
 
         const fetchFoods = async () => {
             try {
-                const response = await axios.get(
-                    "http://127.0.0.1:8000/api/foods/"
-                );
-
+                const response = await api.get("/api/foods/");
                 setFoods(response.data);
 
             } catch (error) {
@@ -63,10 +64,7 @@ function FoodList() {
 
         const fetchCategories = async () => {
             try {
-                const response = await axios.get(
-                    "http://127.0.0.1:8000/api/categories/"
-                );
-
+                const response = await api.get("/api/categories/");
                 setCategories(response.data);
 
             } catch (error) {
@@ -82,10 +80,13 @@ function FoodList() {
 
     // Apply selected filters
     const applyFilters = () => {
+
         setAppliedCategory(selectedCategory);
         setAppliedMinPrice(minPrice);
         setAppliedMaxPrice(maxPrice);
         setAppliedAvailability(availability);
+
+        setCurrentPage(1);
     };
 
 
@@ -123,8 +124,33 @@ function FoodList() {
     });
 
 
+    // Pagination calculations
+    const totalPages = Math.ceil(filteredFoods.length / foodsPerPage);
+
+    const indexOfLastFood = currentPage * foodsPerPage;
+    const indexOfFirstFood = indexOfLastFood - foodsPerPage;
+
+    const currentFoods = filteredFoods.slice(
+        indexOfFirstFood,
+        indexOfLastFood
+    );
+
+
+    // Change page
+    const changePage = (pageNumber) => {
+
+        setCurrentPage(pageNumber);
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    };
+
+
     // Category radio button toggle
     const toggleCategory = (categoryId) => {
+
         setSelectedCategory((current) =>
             current === String(categoryId)
                 ? ""
@@ -133,8 +159,17 @@ function FoodList() {
     };
 
 
+    // Select All Categories
+    const selectAllCategories = () => {
+
+        setSelectedCategory("");
+        setAvailability("");
+    };
+
+
     // Availability radio button toggle
     const toggleAvailability = (value) => {
+
         setAvailability((current) =>
             current === value ? "" : value
         );
@@ -155,6 +190,8 @@ function FoodList() {
         setAppliedMinPrice("");
         setAppliedMaxPrice("");
         setAppliedAvailability("");
+
+        setCurrentPage(1);
     };
 
 
@@ -170,18 +207,8 @@ function FoodList() {
         }
 
         try {
-            const token = localStorage.getItem("access_token");
+            await api.delete(`/api/foods/${foodId}/`);
 
-            await axios.delete(
-                `http://127.0.0.1:8000/api/foods/${foodId}/`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
-
-            // Remove deleted food from displayed list
             setFoods((previousFoods) =>
                 previousFoods.filter(
                     (food) => String(food.id) !== String(foodId)
@@ -259,6 +286,33 @@ function FoodList() {
                         {/* Category Filter */}
                         <h5>Category</h5>
 
+                        {/* All Categories */}
+                        <div className="form-check mb-2">
+
+                            <input
+                                className="form-check-input"
+                                type="radio"
+                                name="category"
+                                id="categoryAll"
+                                checked={
+                                    selectedCategory === "" &&
+                                    availability === "" &&
+                                    minPrice === "" &&
+                                    maxPrice === ""
+                                }
+                                onClick={selectAllCategories}
+                                onChange={() => { }}
+                            />
+
+                            <label
+                                className="form-check-label"
+                                htmlFor="categoryAll"
+                            >
+                                All
+                            </label>
+
+                        </div>
+
                         {categories.map((category) => (
 
                             <div
@@ -307,7 +361,9 @@ function FoodList() {
                             min="0"
                             step="0.01"
                             value={minPrice}
-                            onChange={(e) => setMinPrice(e.target.value)}
+                            onChange={(e) =>
+                                setMinPrice(e.target.value)
+                            }
                         />
 
                         <label className="form-label">
@@ -321,7 +377,9 @@ function FoodList() {
                             min="0"
                             step="0.01"
                             value={maxPrice}
-                            onChange={(e) => setMaxPrice(e.target.value)}
+                            onChange={(e) =>
+                                setMaxPrice(e.target.value)
+                            }
                         />
 
                         <hr />
@@ -419,9 +477,10 @@ function FoodList() {
                                 type="search"
                                 placeholder="Search your favourite food..."
                                 value={searchQuery}
-                                onChange={(e) =>
-                                    setSearchQuery(e.target.value)
-                                }
+                                onChange={(e) => {
+                                    setSearchQuery(e.target.value);
+                                    setCurrentPage(1);
+                                }}
                             />
 
                         </div>
@@ -439,9 +498,9 @@ function FoodList() {
                     {/* Food Cards */}
                     <div className="row g-4">
 
-                        {filteredFoods.length > 0 ? (
+                        {currentFoods.length > 0 ? (
 
-                            filteredFoods.map((food) => (
+                            currentFoods.map((food) => (
 
                                 <div
                                     className="col-lg-4 col-md-6 col-sm-12"
@@ -554,7 +613,6 @@ function FoodList() {
 
                         ) : (
 
-                            /* No Food Found */
                             <div className="col-12">
 
                                 <div className="alert alert-info text-center">
@@ -566,6 +624,71 @@ function FoodList() {
                         )}
 
                     </div>
+
+
+                    {/* Pagination */}
+                    {totalPages >= 1 && (
+
+                        <div className="d-flex justify-content-center align-items-center flex-wrap gap-2 mt-5">
+
+                            {/* Previous Button */}
+                            {currentPage > 1 && (
+
+                                <button
+                                    type="button"
+                                    className="btn btn-dark rounded-pill"
+                                    onClick={() =>
+                                        changePage(currentPage - 1)
+                                    }
+                                >
+                                    Previous
+                                </button>
+
+                            )}
+
+
+                            {/* Page Numbers */}
+                            {Array.from(
+                                { length: totalPages },
+                                (_, index) => index + 1
+                            ).map((pageNumber) => (
+
+                                <button
+                                    type="button"
+                                    key={pageNumber}
+                                    className={`btn rounded-circle ${
+                                        currentPage === pageNumber
+                                            ? "btn-primary"
+                                            : "btn-dark"
+                                    }`}
+                                    onClick={() =>
+                                        changePage(pageNumber)
+                                    }
+                                >
+                                    {pageNumber}
+                                </button>
+
+                            ))}
+
+
+                            {/* Next Button */}
+                            {currentPage < totalPages && (
+
+                                <button
+                                    type="button"
+                                    className="btn btn-dark rounded-pill"
+                                    onClick={() =>
+                                        changePage(currentPage + 1)
+                                    }
+                                >
+                                    Next
+                                </button>
+
+                            )}
+
+                        </div>
+
+                    )}
 
                 </div>
 

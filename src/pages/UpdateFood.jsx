@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../axiosConfig";
 import { useParams, useNavigate } from "react-router-dom";
 
 function UpdateFood() {
@@ -22,14 +22,12 @@ function UpdateFood() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const categoryResponse = await axios.get(
-                    "http://127.0.0.1:8000/api/categories/"
-                );
+                const categoryResponse = await api.get("/api/categories/");
 
                 setCategories(categoryResponse.data);
 
-                const foodResponse = await axios.get(
-                    `http://127.0.0.1:8000/api/foods/${foodId}/`
+                const foodResponse = await api.get(
+                    `/api/foods/${foodId}/`
                 );
 
                 const food = foodResponse.data;
@@ -105,18 +103,7 @@ function UpdateFood() {
                 data.append("image", formData.image);
             }
 
-            // Get admin access token
-            const token = localStorage.getItem("access_token");
-
-            await axios.put(
-                `http://127.0.0.1:8000/api/foods/${foodId}/`,
-                data,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
+            await api.put(`/api/foods/${foodId}/`, data);
 
             alert("Food updated successfully!");
 

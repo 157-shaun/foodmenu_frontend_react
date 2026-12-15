@@ -31,6 +31,9 @@ function Navbar() {
 
         setUser(null);
 
+        // Notify other components about logout
+        window.dispatchEvent(new Event("authChange"));
+
         alert("Logged out successfully!");
         navigate("/login");
     };

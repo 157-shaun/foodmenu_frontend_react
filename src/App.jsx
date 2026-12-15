@@ -7,6 +7,7 @@ import Register from "./pages/Register";
 import Login from "./pages/Login";
 import AddFood from "./pages/AddFood";
 import UpdateFood from "./pages/UpdateFood";
+import FoodDetail from "./pages/FoodDetail";
 
 function App() {
     return (
@@ -20,6 +21,7 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/add-food" element={<AddFood />} />
                 <Route path="/update-food/:foodId" element={<UpdateFood />} />
+                <Route path="/food-detail/:foodId" element={<FoodDetail />} />
             </Routes>
         </BrowserRouter>
     );

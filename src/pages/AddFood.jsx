@@ -1,6 +1,6 @@
 
 import { useEffect, useState, useRef } from "react";
-import axios from "axios";
+import api from "../axiosConfig";
 
 function AddFood() {
     const [categories, setCategories] = useState([]);
@@ -23,9 +23,7 @@ function AddFood() {
     useEffect(() => {
         const fetchCategories = async () => {
             try {
-                const response = await axios.get(
-                    "http://127.0.0.1:8000/api/categories/"
-                );
+                const response = await api.get("/api/categories/");
                 setCategories(response.data);
             } catch (error) {
                 console.log("Error fetching categories:", error);
@@ -74,18 +72,7 @@ function AddFood() {
         }
 
         try {
-            // Get admin access token
-            const token = localStorage.getItem("access_token");
-
-            await axios.post(
-                "http://127.0.0.1:8000/api/foods/",
-                data,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
+            await api.post("/api/foods/", data);
 
             alert("Food added successfully!");
 

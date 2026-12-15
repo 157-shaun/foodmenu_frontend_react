@@ -1237,3 +1237,98 @@ body {
     }
 }
 
+
+/* =====================================
+   PAYMENT PAGE
+===================================== */
+
+.payment-container {
+    max-width: 520px;
+    margin: 20px auto;
+    padding: 30px;
+    background: #ffffff;
+    border: 1px solid #e2e5e9;
+    border-radius: 14px;
+}
+
+.payment-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.payment-header h2 {
+    font-weight: 700;
+    color: #202938;
+}
+
+.payment-header p {
+    color: #788394;
+}
+
+.demo-notice {
+    background: #fff4e5;
+    color: #946200;
+    border: 1px solid #ffe0a3;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.payment-amount {
+    background: #f5f6fa;
+    border-radius: 9px;
+    padding: 18px;
+    margin-bottom: 25px;
+}
+
+.payment-amount span {
+    color: #788394;
+    font-size: 14px;
+}
+
+.payment-amount h2 {
+    color: #ff7043;
+    font-weight: 800;
+    margin: 5px 0 0;
+}
+
+.payment-container .form-control {
+    padding: 12px;
+    border-radius: 7px;
+}
+
+.payment-container .form-control:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.12);
+}
+
+@media (max-width: 576px) {
+    .payment-container {
+        padding: 22px;
+    }
+}
+
+
+
+/* Cart Icon Badge Styling */
+.cart-link {
+    position: relative;
+}
+
+.cart-badge {
+    position: absolute;
+    top: -9px;
+    right: -12px;
+    background-color: #dc3545;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 5px;
+}

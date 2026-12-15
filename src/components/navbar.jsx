@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import api from "../axiosConfig";
 
 function Navbar() {
     const navigate = useNavigate();
@@ -9,15 +10,54 @@ function Navbar() {
         return JSON.parse(localStorage.getItem("user") || "null");
     });
 
+    const [cartCount, setCartCount] = useState(0);
+
+    // Fetch cart item count
+    const fetchCartCount = async () => {
+        if (!localStorage.getItem("access_token")) {
+            setCartCount(0);
+            return;
+        }
+
+        try {
+            const response = await api.get("/orders/cart/");
+
+            const count = response.data.items.reduce(
+                (total, item) => total + item.quantity,
+                0
+            );
+
+            setCartCount(count);
+
+        } catch (error) {
+            console.error("Error fetching cart count:", error);
+        }
+    };
+
     useEffect(() => {
         const updateUser = () => {
-            setUser(JSON.parse(localStorage.getItem("user") || "null"));
+            const currentUser = JSON.parse(
+                localStorage.getItem("user") || "null"
+            );
+
+            setUser(currentUser);
+
+            if (!currentUser) {
+                setCartCount(0);
+            } else {
+                fetchCartCount();
+            }
         };
 
+        // Initial cart count
+        fetchCartCount();
+
         window.addEventListener("authChange", updateUser);
+        window.addEventListener("cartUpdated", fetchCartCount);
 
         return () => {
             window.removeEventListener("authChange", updateUser);
+            window.removeEventListener("cartUpdated", fetchCartCount);
         };
     }, []);
 
@@ -30,8 +70,8 @@ function Navbar() {
         localStorage.removeItem("user");
 
         setUser(null);
+        setCartCount(0);
 
-        // Notify other components about logout
         window.dispatchEvent(new Event("authChange"));
 
         alert("Logged out successfully!");
@@ -56,20 +96,36 @@ function Navbar() {
                             {isAdmin ? (
                                 <>
                                     <Link to="/add-food">Add Food</Link>
+
                                     <Link to="/admin-reviews">
                                         View Reviews
                                     </Link>
                                 </>
                             ) : (
                                 <>
-                                    <Link to="/cart">
+                                    <Link
+                                        to="/cart"
+                                        className="cart-link"
+                                    >
                                         <i className="bi bi-cart"></i> Cart
+
+                                        {cartCount > 0 && (
+                                            <span className="cart-badge">
+                                                {cartCount}
+                                            </span>
+                                        )}
                                     </Link>
+                                    
+                                    <Link to="/order-history">My Orders</Link>
+
                                     <Link to="/reviews">Reviews</Link>
                                 </>
                             )}
 
-                            <button type="button" onClick={handleLogout}>
+                            <button
+                                type="button"
+                                onClick={handleLogout}
+                            >
                                 Logout
                             </button>
                         </>

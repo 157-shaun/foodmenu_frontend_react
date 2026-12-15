@@ -53,6 +53,19 @@ function Checkout() {
             return;
         }
 
+        // Online Payment: navigate to simulated payment page
+        if (formData.payment_method === "Online Payment") {
+            navigate("/payment", {
+                state: {
+                    checkoutData: formData,
+                    grandTotal: cart.grand_total
+                }
+            });
+
+            return;
+        }
+
+        // Cash on Delivery: create order directly
         try {
             setSubmitting(true);
 
@@ -60,6 +73,9 @@ function Checkout() {
                 "/orders/checkout/",
                 formData
             );
+
+            // Update cart count in Navbar
+            window.dispatchEvent(new Event("cartUpdated"));
 
             alert(
                 `Order placed successfully!\n\n` +
@@ -244,7 +260,7 @@ function Checkout() {
                             >
                                 {submitting
                                     ? "Placing Order..."
-                                    : "Place Order"}
+                                    : "Continue"}
                             </button>
 
                         </form>

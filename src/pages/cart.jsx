@@ -45,6 +45,9 @@ function Cart() {
 
             setCart(response.data.cart);
 
+            // Update cart count in Navbar
+            window.dispatchEvent(new Event("cartUpdated"));
+
         } catch (error) {
             console.error("Error updating quantity:", error);
             alert("Failed to update quantity.");
@@ -69,6 +72,10 @@ function Cart() {
             );
 
             setCart(response.data.cart);
+
+            // Update cart count in Navbar
+            window.dispatchEvent(new Event("cartUpdated"));
+
             alert(response.data.message);
 
         } catch (error) {

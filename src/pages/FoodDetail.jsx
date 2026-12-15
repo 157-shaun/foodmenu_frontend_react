@@ -62,6 +62,9 @@ function FoodDetail() {
                 quantity: quantity
             });
 
+            // Update cart count in Navbar
+            window.dispatchEvent(new Event("cartUpdated"));
+
             alert(response.data.message);
 
         } catch (error) {

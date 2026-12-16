@@ -11,6 +11,7 @@ function Navbar() {
     });
 
     const [cartCount, setCartCount] = useState(0);
+    const [requestCount, setRequestCount] = useState(0);
 
     // Fetch cart item count
     const fetchCartCount = async () => {
@@ -34,6 +35,27 @@ function Navbar() {
         }
     };
 
+    // Fetch pending order request count for admin
+    const fetchRequestCount = async () => {
+        const currentUser = JSON.parse(
+            localStorage.getItem("user") || "null"
+        );
+
+        if (!currentUser?.is_superuser) {
+            setRequestCount(0);
+            return;
+        }
+
+        try {
+            const response = await api.get("/orders/admin/requests/");
+
+            setRequestCount(response.data.length);
+
+        } catch (error) {
+            console.error("Error fetching order request count:", error);
+        }
+    };
+
     useEffect(() => {
         const updateUser = () => {
             const currentUser = JSON.parse(
@@ -44,20 +66,40 @@ function Navbar() {
 
             if (!currentUser) {
                 setCartCount(0);
+                setRequestCount(0);
             } else {
                 fetchCartCount();
+                fetchRequestCount();
             }
         };
 
-        // Initial cart count
+        // Initial counts
         fetchCartCount();
+        fetchRequestCount();
 
         window.addEventListener("authChange", updateUser);
         window.addEventListener("cartUpdated", fetchCartCount);
 
+        window.addEventListener(
+            "orderRequestsUpdated",
+            fetchRequestCount
+        );
+
+        const requestInterval = setInterval(
+            fetchRequestCount,
+            30000
+        );
+
         return () => {
             window.removeEventListener("authChange", updateUser);
             window.removeEventListener("cartUpdated", fetchCartCount);
+
+            window.removeEventListener(
+                "orderRequestsUpdated",
+                fetchRequestCount
+            );
+
+            clearInterval(requestInterval);
         };
     }, []);
 
@@ -71,6 +113,7 @@ function Navbar() {
 
         setUser(null);
         setCartCount(0);
+        setRequestCount(0);
 
         window.dispatchEvent(new Event("authChange"));
 
@@ -95,7 +138,23 @@ function Navbar() {
                         <>
                             {isAdmin ? (
                                 <>
-                                    <Link to="/add-food">Add Food</Link>
+                                    <Link to="/add-food">
+                                        Add Food
+                                    </Link>
+
+                                    <Link
+                                        to="/admin-requests"
+                                        className="cart-link"
+                                    >
+                                        <i className="bi bi-bag-check"></i>
+                                        {" "}Order Requests
+
+                                        {requestCount > 0 && (
+                                            <span className="cart-badge">
+                                                {requestCount}
+                                            </span>
+                                        )}
+                                    </Link>
 
                                     <Link to="/admin-reviews">
                                         View Reviews
@@ -115,10 +174,18 @@ function Navbar() {
                                             </span>
                                         )}
                                     </Link>
-                                    
-                                    <Link to="/order-history">My Orders</Link>
 
-                                    <Link to="/reviews">Reviews</Link>
+                                    <Link to="/order-history">
+                                        My Orders
+                                    </Link>
+
+                                    <Link to="/reviews">
+                                        Reviews
+                                    </Link>
+
+                                    <Link to="/my-profile">
+                                        My Profile
+                                    </Link>
                                 </>
                             )}
 

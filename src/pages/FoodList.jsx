@@ -33,9 +33,9 @@ function FoodList() {
     // Get logged-in user details
     const user = JSON.parse(localStorage.getItem("user") || "null");
 
-    // Check whether logged-in user is an admin
+    // Check user type
     const isAdmin = user?.is_superuser === true;
-
+    const isGuest = !user;
 
     // Fetch food items
     useEffect(() => {
@@ -58,7 +58,6 @@ function FoodList() {
 
     }, []);
 
-
     // Fetch categories
     useEffect(() => {
 
@@ -77,7 +76,6 @@ function FoodList() {
 
     }, []);
 
-
     // Apply selected filters
     const applyFilters = () => {
 
@@ -88,7 +86,6 @@ function FoodList() {
 
         setCurrentPage(1);
     };
-
 
     // Filter food items
     const filteredFoods = foods.filter((food) => {
@@ -123,7 +120,6 @@ function FoodList() {
         );
     });
 
-
     // Pagination calculations
     const totalPages = Math.ceil(filteredFoods.length / foodsPerPage);
 
@@ -134,7 +130,6 @@ function FoodList() {
         indexOfFirstFood,
         indexOfLastFood
     );
-
 
     // Change page
     const changePage = (pageNumber) => {
@@ -147,7 +142,6 @@ function FoodList() {
         });
     };
 
-
     // Category radio button toggle
     const toggleCategory = (categoryId) => {
 
@@ -158,14 +152,12 @@ function FoodList() {
         );
     };
 
-
     // Select All Categories
     const selectAllCategories = () => {
 
         setSelectedCategory("");
         setAvailability("");
     };
-
 
     // Availability radio button toggle
     const toggleAvailability = (value) => {
@@ -174,7 +166,6 @@ function FoodList() {
             current === value ? "" : value
         );
     };
-
 
     // Clear all filters and search
     const clearFilters = () => {
@@ -193,7 +184,6 @@ function FoodList() {
 
         setCurrentPage(1);
     };
-
 
     // Delete food using Django API
     const deleteFood = async (foodId) => {
@@ -227,7 +217,6 @@ function FoodList() {
         }
     };
 
-
     // Get image URL
     const getImageUrl = (image) => {
 
@@ -237,7 +226,6 @@ function FoodList() {
             ? image
             : `http://127.0.0.1:8000${image}`;
     };
-
 
     // Get category name using category ID
     const getCategoryName = (categoryId) => {
@@ -249,7 +237,6 @@ function FoodList() {
         return category ? category.category : "Loading...";
     };
 
-
     // Loading message
     if (loading) {
         return (
@@ -259,7 +246,6 @@ function FoodList() {
         );
     }
 
-
     // Error message
     if (error) {
         return (
@@ -268,7 +254,6 @@ function FoodList() {
             </p>
         );
     }
-
 
     return (
 
@@ -454,14 +439,12 @@ function FoodList() {
 
                 </div>
 
-
                 {/* Food Menu */}
                 <div className="col-lg-9">
 
                     <h2 className="fw-bold mb-4">
                         Our Food Menu
                     </h2>
-
 
                     {/* Food Search Bar */}
                     <form
@@ -493,7 +476,6 @@ function FoodList() {
                         </button>
 
                     </form>
-
 
                     {/* Food Cards */}
                     <div className="row g-4">
@@ -533,7 +515,6 @@ function FoodList() {
 
                                         </Link>
 
-
                                         {/* Food Details */}
                                         <div className="card-body d-flex flex-column">
 
@@ -556,7 +537,6 @@ function FoodList() {
                                                 ₹{food.price}
                                             </h5>
 
-
                                             {/* Availability */}
                                             <div>
 
@@ -576,6 +556,15 @@ function FoodList() {
 
                                             </div>
 
+                                            {/* Guest Reviews Button */}
+                                            {isGuest && (
+                                                <Link
+                                                    to={`/food-reviews/${food.id}`}
+                                                    className="btn btn-outline-primary btn-sm mt-3"
+                                                >
+                                                    Reviews
+                                                </Link>
+                                            )}
 
                                             {/* Admin Actions */}
                                             {isAdmin && (
@@ -625,7 +614,6 @@ function FoodList() {
 
                     </div>
 
-
                     {/* Pagination */}
                     {totalPages >= 1 && (
 
@@ -645,7 +633,6 @@ function FoodList() {
                                 </button>
 
                             )}
-
 
                             {/* Page Numbers */}
                             {Array.from(
@@ -669,7 +656,6 @@ function FoodList() {
                                 </button>
 
                             ))}
-
 
                             {/* Next Button */}
                             {currentPage < totalPages && (

@@ -9,6 +9,7 @@ function Register() {
     const [formData, setFormData] = useState({
         username: "",
         email: "",
+        phone: "",
         password: "",
         confirm_password: ""
     });
@@ -16,15 +17,30 @@ function Register() {
     const [error, setError] = useState("");
 
     const handleChange = (e) => {
+        const { name, value } = e.target;
+
+        if (name === "phone") {
+            setFormData({
+                ...formData,
+                phone: value.replace(/\D/g, "").slice(0, 10)
+            });
+            return;
+        }
+
         setFormData({
             ...formData,
-            [e.target.name]: e.target.value
+            [name]: value
         });
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
+
+        if (!/^[0-9]{10}$/.test(formData.phone)) {
+            setError("Phone number must contain exactly 10 digits.");
+            return;
+        }
 
         if (formData.password !== formData.confirm_password) {
             setError("Passwords do not match!");
@@ -50,6 +66,8 @@ function Register() {
                 setError(errors.username[0]);
             } else if (errors?.email) {
                 setError(errors.email[0]);
+            } else if (errors?.phone) {
+                setError(errors.phone[0]);
             } else if (errors?.confirm_password) {
                 setError(errors.confirm_password[0]);
             } else if (errors?.password) {
@@ -100,6 +118,24 @@ function Register() {
                     </div>
 
                     <div className="form-group">
+                        <label htmlFor="phone">Phone Number</label>
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            placeholder="Enter 10-digit phone number"
+                            value={formData.phone}
+                            onChange={handleChange}
+                            inputMode="numeric"
+                            pattern="[0-9]{10}"
+                            minLength={10}
+                            maxLength={10}
+                            title="Phone number must contain exactly 10 digits."
+                            required
+                        />
+                    </div>
+
+                    <div className="form-group">
                         <label htmlFor="password">Password</label>
                         <input
                             type="password"
@@ -113,7 +149,9 @@ function Register() {
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="confirm_password">Confirm Password</label>
+                        <label htmlFor="confirm_password">
+                            Confirm Password
+                        </label>
                         <input
                             type="password"
                             id="confirm_password"

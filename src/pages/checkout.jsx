@@ -1,13 +1,17 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import api from "../axiosConfig";
 
 function Checkout() {
     const navigate = useNavigate();
+    const location = useLocation();
+
+    // Buy Now data received from FoodDetail
+    const buyNowData = location.state?.buyNow;
 
     const [cart, setCart] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
 
     const [formData, setFormData] = useState({
@@ -19,68 +23,135 @@ function Checkout() {
         payment_method: ""
     });
 
+    // Fetch cart or selected Buy Now food
     useEffect(() => {
-        fetchCart();
-    }, []);
+        const fetchCheckoutData = async () => {
+            try {
+                setLoading(true);
 
-    const fetchCart = async () => {
-        try {
-            setLoading(true);
+                if (buyNowData) {
+                    // Fetch selected food for Buy Now
+                    const response = await api.get(
+                        `/api/foods/${buyNowData.foodId}/detail/`
+                    );
 
-            const response = await api.get("/orders/cart/");
-            setCart(response.data);
+                    const food = response.data;
 
-        } catch (error) {
-            console.error("Error fetching cart:", error);
-            alert("Unable to load your cart.");
-        } finally {
-            setLoading(false);
-        }
-    };
+                    const quantity = Number(buyNowData.quantity);
+                    const total = Number(food.price) * quantity;
 
+                    setCart({
+                        items: [
+                            {
+                                id: food.id,
+                                food_name: food.name,
+                                price: food.price,
+                                quantity: quantity,
+                                total: total
+                            }
+                        ],
+                        grand_total: total
+                    });
+
+                } else {
+                    // Normal cart checkout
+                    const response = await api.get("/orders/cart/");
+
+                    setCart(response.data);
+                }
+
+            } catch (error) {
+                console.error("Error fetching checkout data:", error);
+                alert("Unable to load checkout details.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchCheckoutData();
+
+    }, [buyNowData?.foodId, buyNowData?.quantity]);
+
+    // Handle form changes
     const handleChange = (e) => {
+        const { name, value } = e.target;
+
+        // Allow only digits and maximum 10 digits for phone number
+        if (name === "phone") {
+            setFormData({
+                ...formData,
+                phone: value.replace(/\D/g, "").slice(0, 10)
+            });
+            return;
+        }
+
         setFormData({
             ...formData,
-            [e.target.name]: e.target.value
+            [name]: value
         });
     };
 
+    // Submit checkout
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (!cart || cart.items.length === 0) {
-            alert("Your cart is empty!");
+            alert("No food items available for checkout!");
             return;
         }
 
-        // Online Payment: navigate to simulated payment page
+        // Validate phone number
+        if (!/^[0-9]{10}$/.test(formData.phone)) {
+            alert("Phone number must contain exactly 10 digits.");
+            return;
+        }
+
+        // Online Payment
         if (formData.payment_method === "Online Payment") {
             navigate("/payment", {
                 state: {
                     checkoutData: formData,
-                    grandTotal: cart.grand_total
+                    grandTotal: cart.grand_total,
+                    buyNow: buyNowData || null
                 }
             });
 
             return;
         }
 
-        // Cash on Delivery: create order directly
+        // Cash on Delivery
         try {
             setSubmitting(true);
 
-            const response = await api.post(
-                "/orders/checkout/",
-                formData
-            );
+            let response;
 
-            // Update cart count in Navbar
-            window.dispatchEvent(new Event("cartUpdated"));
+            if (buyNowData) {
+                // Buy Now checkout
+                response = await api.post(
+                    "/orders/buy-now/",
+                    {
+                        ...formData,
+                        food_id: buyNowData.foodId,
+                        quantity: buyNowData.quantity
+                    }
+                );
+
+            } else {
+                // Normal cart checkout
+                response = await api.post(
+                    "/orders/checkout/",
+                    formData
+                );
+
+                // Update cart count in Navbar
+                window.dispatchEvent(new Event("cartUpdated"));
+            }
 
             alert(
-                `Order placed successfully!\n\n` +
+                `Order request sent successfully!\n\n` +
                 `Invoice Number: ${response.data.invoice_number}\n` +
-                `Grand Total: ₹${response.data.grand_total}`
+                `Grand Total: ₹${response.data.grand_total}\n\n` +
+                `Your order is waiting for admin approval.`
             );
 
             navigate("/food-list");
@@ -100,6 +171,7 @@ function Checkout() {
         }
     };
 
+    // Loading message
     if (loading) {
         return (
             <div className="container py-5">
@@ -108,10 +180,15 @@ function Checkout() {
         );
     }
 
+    // Empty cart or missing Buy Now food
     if (!cart || cart.items.length === 0) {
         return (
             <div className="container py-5 text-center">
-                <h3>Your cart is empty!</h3>
+                <h3>
+                    {buyNowData
+                        ? "Unable to load selected food!"
+                        : "Your cart is empty!"}
+                </h3>
 
                 <button
                     className="btn btn-primary mt-3"
@@ -169,12 +246,20 @@ function Checkout() {
                                     type="tel"
                                     name="phone"
                                     className="form-control"
-                                    placeholder="Enter your phone number"
+                                    placeholder="Enter 10-digit phone number"
                                     value={formData.phone}
                                     onChange={handleChange}
-                                    maxLength={15}
+                                    inputMode="numeric"
+                                    pattern="[0-9]{10}"
+                                    minLength={10}
+                                    maxLength={10}
+                                    title="Phone number must contain exactly 10 digits."
                                     required
                                 />
+
+                                <small className="text-muted">
+                                    Enter exactly 10 digits.
+                                </small>
                             </div>
 
                             <div className="mb-3">
@@ -276,12 +361,16 @@ function Checkout() {
                         <h4>Order Summary</h4>
 
                         {cart.items.map((item) => (
+
                             <div
                                 key={item.id}
                                 className="d-flex justify-content-between mb-3"
                             >
+
                                 <div>
-                                    <strong>{item.food_name}</strong>
+                                    <strong>
+                                        {item.food_name}
+                                    </strong>
 
                                     <div className="text-muted small">
                                         ₹{item.price} × {item.quantity}
@@ -291,7 +380,9 @@ function Checkout() {
                                 <strong>
                                     ₹{Number(item.total).toFixed(2)}
                                 </strong>
+
                             </div>
+
                         ))}
 
                         <hr />
@@ -306,9 +397,13 @@ function Checkout() {
 
                         <button
                             className="btn btn-outline-secondary w-100 mt-3"
-                            onClick={() => navigate("/cart")}
+                            onClick={() => navigate(
+                                buyNowData
+                                    ? `/food-detail/${buyNowData.foodId}`
+                                    : "/cart"
+                            )}
                         >
-                            Back to Cart
+                            Back
                         </button>
 
                     </div>

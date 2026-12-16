@@ -1332,3 +1332,452 @@ body {
     justify-content: center;
     padding: 2px 5px;
 }
+
+
+
+/* Guest Food Review Header */
+.food-review-header {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+}
+
+.food-review-header-image {
+    width: 180px;
+    height: 135px;
+    object-fit: cover;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.food-review-header-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.food-review-label {
+    color: #e67e22;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.food-review-header-content h2 {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0;
+    color: #252525;
+}
+
+.food-review-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #666666;
+    font-size: 15px;
+}
+
+/* Customer Review Card */
+.food-customer-review {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.review-user-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #fff0e3;
+    color: #e67e22;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+/* No Reviews Message */
+.food-no-reviews {
+    background: #ffffff;
+    border: 1px dashed #d1d5db;
+    border-radius: 12px;
+    padding: 30px 20px;
+    text-align: center;
+    color: #777777;
+}
+
+.food-no-reviews i {
+    font-size: 30px;
+    display: block;
+    margin-bottom: 10px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 576px) {
+
+    .food-review-header {
+        gap: 14px;
+        padding: 12px;
+    }
+
+    .food-review-header-image {
+        width: 110px;
+        height: 105px;
+    }
+
+    .food-review-header-content h2 {
+        font-size: 19px;
+    }
+
+    .food-review-count {
+        font-size: 13px;
+    }
+
+}
+
+
+/* Admin Review Header */
+.admin-review-header {
+    margin-bottom: 30px;
+}
+
+.admin-review-header h1 {
+    font-size: 30px;
+    font-weight: 700;
+    color: #252525;
+    margin-bottom: 8px;
+}
+
+.admin-review-header p {
+    color: #777;
+    font-size: 16px;
+}
+
+/* Admin Review Card */
+.admin-review-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.admin-review-details {
+    flex: 1;
+}
+
+.admin-review-details h5 {
+    font-size: 19px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #252525;
+}
+
+.admin-review-user {
+    color: #666;
+    margin-bottom: 12px;
+}
+
+.admin-review-user i {
+    color: #e67e22;
+}
+
+.admin-review-description {
+    color: #333;
+    margin-bottom: 12px;
+}
+
+.admin-review-date {
+    color: #888;
+}
+
+.admin-review-date i {
+    margin-right: 5px;
+}
+
+/* Delete Button */
+.admin-review-delete {
+    background: #dc3545;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.admin-review-delete:hover {
+    background: #bb2d3b;
+}
+
+/* No Reviews */
+.no-reviews-container {
+    background: #ffffff;
+    border: 1px dashed #d1d5db;
+    border-radius: 12px;
+    padding: 50px 20px;
+    text-align: center;
+}
+
+.no-reviews-content h2 {
+    font-size: 22px;
+    color: #777;
+    margin: 0;
+}
+
+/* Mobile Responsive */
+@media (max-width: 576px) {
+    .admin-review-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .admin-review-delete {
+        width: 100%;
+    }
+
+    .admin-review-header h1 {
+        font-size: 25px;
+    }
+}
+
+/* Admin Review Rating */
+.admin-review-rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #f5a623;
+    font-size: 16px;
+}
+
+.admin-review-rating span {
+    color: #777;
+    font-size: 13px;
+    margin-left: 5px;
+}
+
+
+/* Admin Order Request Header */
+.admin-request-header {
+    margin-bottom: 30px;
+}
+
+.admin-request-header h1 {
+    font-size: 30px;
+    font-weight: 700;
+    color: #252525;
+    margin-bottom: 8px;
+}
+
+.admin-request-header p {
+    color: #777;
+    font-size: 16px;
+}
+
+.admin-request-count {
+    display: inline-block;
+    background: #fff0e3;
+    color: #e67e22;
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+/* Admin Order Card */
+.admin-order-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.admin-order-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.admin-order-top h5 {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.admin-order-top small {
+    color: #777;
+}
+
+.admin-pending-badge {
+    background: #fff3cd;
+    color: #856404;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Order Sections */
+.admin-order-section {
+    margin: 15px 0;
+}
+
+.admin-order-section h6 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #333;
+}
+
+.admin-order-section h6 i {
+    color: #e67e22;
+}
+
+.admin-order-section p {
+    color: #555;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+/* Ordered Items */
+.admin-order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.admin-order-item:last-child {
+    border-bottom: none;
+}
+
+.admin-order-item div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-order-item small {
+    color: #777;
+}
+
+.admin-order-item span {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Order Summary */
+.admin-order-summary {
+    margin-top: 15px;
+}
+
+.admin-order-summary p {
+    color: #555;
+    margin-bottom: 8px;
+}
+
+.admin-order-summary h5 {
+    color: #e67e22;
+    font-weight: 700;
+    margin-top: 15px;
+}
+
+/* Approve and Reject Buttons */
+.admin-order-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.admin-approve-btn,
+.admin-reject-btn {
+    border: none;
+    border-radius: 7px;
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-approve-btn {
+    background: #198754;
+    color: #ffffff;
+}
+
+.admin-approve-btn:hover {
+    background: #157347;
+}
+
+.admin-reject-btn {
+    background: #dc3545;
+    color: #ffffff;
+}
+
+.admin-reject-btn:hover {
+    background: #bb2d3b;
+}
+
+.admin-approve-btn:disabled,
+.admin-reject-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* No Pending Requests */
+.admin-no-requests {
+    background: #ffffff;
+    border: 1px dashed #d1d5db;
+    border-radius: 12px;
+    padding: 50px 20px;
+    text-align: center;
+    color: #777;
+}
+
+.admin-no-requests i {
+    font-size: 42px;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.admin-no-requests h3 {
+    font-size: 21px;
+    font-weight: 600;
+}
+
+/* Mobile Responsive */
+@media (max-width: 576px) {
+    .admin-order-card {
+        padding: 16px;
+    }
+
+    .admin-order-actions {
+        flex-direction: column;
+    }
+
+    .admin-approve-btn,
+    .admin-reject-btn {
+        width: 100%;
+    }
+
+    .admin-request-header h1 {
+        font-size: 25px;
+    }
+}

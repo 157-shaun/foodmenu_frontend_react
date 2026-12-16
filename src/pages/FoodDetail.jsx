@@ -1,10 +1,11 @@
 
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import api from "../axiosConfig";
 
 function FoodDetail() {
     const { foodId } = useParams();
+    const navigate = useNavigate();
 
     const [food, setFood] = useState(null);
     const [category, setCategory] = useState("");
@@ -62,7 +63,6 @@ function FoodDetail() {
                 quantity: quantity
             });
 
-            // Update cart count in Navbar
             window.dispatchEvent(new Event("cartUpdated"));
 
             alert(response.data.message);
@@ -82,6 +82,18 @@ function FoodDetail() {
         } finally {
             setAdding(false);
         }
+    };
+
+    // Buy Now
+    const buyNow = () => {
+        navigate("/checkout", {
+            state: {
+                buyNow: {
+                    foodId: food.id,
+                    quantity: quantity
+                }
+            }
+        });
     };
 
     if (loading) {
@@ -202,7 +214,7 @@ function FoodDetail() {
 
                                 <button
                                     className="btn btn-success"
-                                    onClick={() => alert("Buy Now coming next!")}
+                                    onClick={buyNow}
                                 >
                                     Buy Now
                                 </button>

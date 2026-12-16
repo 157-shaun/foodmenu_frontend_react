@@ -9,6 +9,7 @@ function Payment() {
 
     const checkoutData = location.state?.checkoutData;
     const grandTotal = location.state?.grandTotal;
+    const buyNowData = location.state?.buyNow;
 
     const [submitting, setSubmitting] = useState(false);
     const [cardNumber, setCardNumber] = useState("");
@@ -26,20 +27,37 @@ function Payment() {
         try {
             setSubmitting(true);
 
-            // Card details are not sent to Django.
-            // The order is created after this simulated payment step.
-            const response = await api.post(
-                "/orders/checkout/",
-                checkoutData
-            );
+            let response;
 
-            // Update cart count in Navbar
-            window.dispatchEvent(new Event("cartUpdated"));
+            // Buy Now checkout
+            if (buyNowData) {
+
+                response = await api.post(
+                    "/orders/buy-now/",
+                    {
+                        ...checkoutData,
+                        food_id: buyNowData.foodId,
+                        quantity: buyNowData.quantity
+                    }
+                );
+
+            } else {
+
+                // Normal cart checkout
+                response = await api.post(
+                    "/orders/checkout/",
+                    checkoutData
+                );
+
+                // Update cart count in Navbar
+                window.dispatchEvent(new Event("cartUpdated"));
+            }
 
             alert(
-                `Payment successful!\n\n` +
+                `Order request sent successfully!\n\n` +
                 `Invoice Number: ${response.data.invoice_number}\n` +
-                `Grand Total: ₹ ${response.data.grand_total}`
+                `Grand Total: ₹${response.data.grand_total}\n\n` +
+                `Your order is waiting for admin approval.`
             );
 
             navigate("/food-list");
@@ -59,6 +77,7 @@ function Payment() {
         }
     };
 
+    // Format expiry date
     const handleExpiryChange = (e) => {
         let value = e.target.value.replace(/\D/g, "").slice(0, 4);
 
@@ -189,14 +208,20 @@ function Payment() {
                         disabled={submitting}
                     >
                         {submitting
-                            ? "Processing Payment..."
+                            ? "Processing..."
                             : "Pay Now"}
                     </button>
 
                     <button
                         type="button"
                         className="btn btn-outline-secondary w-100 mt-3"
-                        onClick={() => navigate("/checkout")}
+                        onClick={() =>
+                            navigate("/checkout", {
+                                state: buyNowData
+                                    ? { buyNow: buyNowData }
+                                    : undefined
+                            })
+                        }
                         disabled={submitting}
                     >
                         Cancel Payment

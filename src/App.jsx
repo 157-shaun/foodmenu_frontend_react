@@ -22,6 +22,7 @@ import AdminRoute from "./components/AdminRoute";
 import AdminOrderRequests from "./pages/AdminOrderRequests";
 import MyProfile from "./pages/MyProfile";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminUsers from "./pages/AdminUsers";
 
 
 function App() {
@@ -77,6 +78,14 @@ function App() {
                         <ProtectedRoute>
                             <MyProfile />
                         </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/admin-users"
+                    element={
+                        <AdminRoute>
+                            <AdminUsers />
+                        </AdminRoute>
                     }
                 />
 

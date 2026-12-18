@@ -106,6 +106,7 @@ function Navbar() {
     const isAuthenticated = !!user;
     const isAdmin = user?.is_superuser === true;
 
+    // Logout
     const handleLogout = () => {
         localStorage.removeItem("access_token");
         localStorage.removeItem("refresh_token");
@@ -158,6 +159,10 @@ function Navbar() {
 
                                     <Link to="/admin-reviews">
                                         View Reviews
+                                    </Link>
+
+                                    <Link to="/admin-users">
+                                        Manage Users
                                     </Link>
                                 </>
                             ) : (
